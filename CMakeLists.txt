@@ -444,7 +444,7 @@ endif()
 set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -s")
 
 # Force warnings
-if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+if(CMAKE_C_COMPILER_ID STREQUAL "MSVC" OR CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
   target_compile_options(Sonic PRIVATE /W4)
 else()
   target_compile_options(Sonic PRIVATE -Wall -Wextra -pedantic)
@@ -480,7 +480,7 @@ endif()
 # This is messy as hell, and has been replaced by CMAKE_MSVC_RUNTIME_LIBRARY,
 # but that's a very recent CMake addition, so we're still doing it this way for
 # now
-if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND MSVC_LINK_STATIC_RUNTIME)
+if((CMAKE_C_COMPILER_ID STREQUAL "MSVC" OR CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") AND MSVC_LINK_STATIC_RUNTIME)
   # Statically-link the CRT (vcpkg static libs do this)
   foreach(flag_var CMAKE_C_FLAGS CMAKE_C_FLAGS_DEBUG CMAKE_C_FLAGS_RELEASE
                    CMAKE_C_FLAGS_MINSIZEREL CMAKE_C_FLAGS_RELWITHDEBINFO)
@@ -491,7 +491,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND MSVC_LINK_STATIC_RUNTIME)
 endif()
 
 # Do some other MSVC fixes
-if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+if(CMAKE_C_COMPILER_ID STREQUAL "MSVC" OR CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
   # Disable warnings that normally fire up on MSVC when using "unsafe" functions
   # instead of using MSVC's "safe" _s functions
   target_compile_definitions(Sonic PRIVATE _CRT_SECURE_NO_WARNINGS)
@@ -542,7 +542,7 @@ if(BACKEND MATCHES "SDL2")
                       "src/Backend/SDL2/Input.c")
 
   # Compile and link SDL2
-  if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+  if(CMAKE_C_COMPILER_ID STREQUAL "MSVC" OR CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     set(LIBC
         ON
         CACHE INTERNAL "" FORCE) # Needed to prevent possible 'symbol already

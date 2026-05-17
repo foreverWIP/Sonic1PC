@@ -1,5 +1,45 @@
-#include <libgen.h>
 #include <string>
+#ifndef _WIN32
+#include <libgen.h>
+#else
+/* adapted from https://github.com/msys2/msys2-runtime */
+
+/* Copyright 2015 Red Hat, Inc.
+ * Permission to use, copy, modify, and distribute this software
+ * is freely granted, provided that this notice is preserved.
+ */
+char *basename(const char *path) {
+    char *p;
+    if ((p = strrchr ((char *)path, '/'))) {
+        return p + 1;
+    }
+    return (char *) path;
+}
+
+/* Copyright 2005 Shaun Jackman
+ * Permission to use, copy, modify, and distribute this software
+ * is freely granted, provided that this notice is preserved.
+ */
+char *dirname(char *path)
+{
+    static const char *dummyret = ".";
+	char *p;
+	if( path == NULL || *path == '\0' )
+		return (char *)dummyret;
+	p = path + strlen(path) - 1;
+	while( *p == '/' ) {
+		if( p == path )
+			return path;
+		*p-- = '\0';
+	}
+	while( p >= path && *p != '/' )
+		p--;
+	return
+		p < path ? (char *)"." :
+		p == path ? (char *)"/" :
+		(*p = '\0', path);
+}
+#endif
 
 using namespace std;
 
